@@ -1,0 +1,11 @@
+# Require maintainer review for site infrastructure, security policies, and CI.
+# Replace @KshamayBharadwaj with your GitHub handle or team slug.
+*                               @KshamayBharadwaj
+/.github/                       @KshamayBharadwaj
+/docs/.vitepress/               @KshamayBharadwaj
+/scripts/                       @KshamayBharadwaj
+/package.json                   @KshamayBharadwaj
+/package-lock.json              @KshamayBharadwaj
+/LICENSE                        @KshamayBharadwaj
+/LICENSE-CONTENT                @KshamayBharadwaj
+/SECURITY.md                    @KshamayBharadwaj

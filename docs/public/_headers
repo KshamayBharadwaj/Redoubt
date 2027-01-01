@@ -1,0 +1,14 @@
+# Security headers for hosts that support _headers (e.g., Cloudflare Pages, Netlify).
+# Note: GitHub Pages does not serve custom HTTP response headers from _headers.
+#
+# VitePress injects small inline <script> blocks for initial theme/FOUC handling and
+# site metadata, so a strict `script-src 'self'` CSP requires per-build script hashes.
+# When deploying behind Cloudflare/Netlify/Caddy/Nginx, pair these baseline headers
+# with a tested Content-Security-Policy (start in Report-Only mode).
+
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  Cross-Origin-Opener-Policy: same-origin
