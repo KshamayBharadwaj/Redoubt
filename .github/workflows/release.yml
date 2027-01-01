@@ -1,0 +1,53 @@
+name: Release Snapshot Archive
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  package-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout tag
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Validate docs
+        run: npm run docs:validate
+
+      - name: Build offline snapshot
+        env:
+          VITEPRESS_BASE: "/"
+        run: npm run docs:build
+
+      - name: Package static site archive
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          tar -czf "redoubt-${TAG}.tar.gz" -C docs/.vitepress/dist .
+          sha256sum "redoubt-${TAG}.tar.gz" > "redoubt-${TAG}.tar.gz.sha256"
+
+      - name: Publish GitHub Release with offline archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "$TAG" \
+            "redoubt-${TAG}.tar.gz" \
+            "redoubt-${TAG}.tar.gz.sha256" \
+            --title "$TAG" \
+            --generate-notes

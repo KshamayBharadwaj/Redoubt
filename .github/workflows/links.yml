@@ -1,0 +1,30 @@
+name: External Link Check
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check-links:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Check external links with Lychee
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2
+        with:
+          args: >-
+            --verbose
+            --no-progress
+            --exclude 'https?://example\.(com|org|net)'
+            --exclude 'https?://[^/]*example\.internal'
+            --exclude 'https://github\.com/KshamayBharadwaj/Redoubt'
+            --exclude 'https://kshamaybharadwaj\.github\.io/Redoubt'
+            --exclude 'http://(127\.0\.0\.1|localhost)'
+            './docs/**/*.md' './README.md' './CONTRIBUTING.md'
+          fail: true
