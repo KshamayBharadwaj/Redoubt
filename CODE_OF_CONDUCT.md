@@ -2,7 +2,7 @@
 
 ## Our Pledge
 
-OpenSec Docs aims to be a welcoming, harassment-free, and technically rigorous community for anyone learning or practicing cybersecurity regardless of background, experience level, or identity.
+Redoubt aims to be a welcoming, harassment-free, and technically rigorous community for anyone learning or practicing cybersecurity regardless of background, experience level, or identity.
 
 ## Expected Behavior
 

@@ -1,4 +1,4 @@
-# Contributing to OpenSec Docs
+# Contributing to Redoubt
 
 Thank you for helping build an open, accurate, and defensive-minded cybersecurity knowledge base.
 
@@ -38,8 +38,8 @@ All submissions must align with `docs/getting-started/ethics-and-scope.md`:
 Requirements: **Node.js >= 18** and **npm**.
 
 ```bash
-git clone https://github.com/<your-username>/opensec-docs.git
-cd opensec-docs
+git clone https://github.com/<your-username>/Redoubt.git
+cd Redoubt
 npm install
 npm run docs:dev
 ```
@@ -52,7 +52,11 @@ The local preview starts on `http://localhost:5173`. Keep the dev server bound t
    ```bash
    git checkout -b docs/add-ssrf-cheat-sheet
    ```
-2. Copy `docs/templates/article-template.md` into the appropriate folder (for example, `docs/web-security/ssrf.md`).
+2. Scaffold a new page (or copy `docs/templates/article-template.md`):
+   ```bash
+   npm run new-article -- web-security ssrf "Server-Side Request Forgery" "Cheat Sheet" Intermediate
+   ```
+   This creates the Markdown stub with today's date and registers it in `docs/.vitepress/sidebar.json`. Category `index.md` tables and `/tags` update automatically at build time.
 3. Fill in the required YAML frontmatter:
    - `title` — short page title (matching the H1 and sidebar entry)
    - `description` — concise one-sentence summary
@@ -60,7 +64,7 @@ The local preview starts on `http://localhost:5173`. Keep the dev server bound t
    - `difficulty` — `Beginner`, `Intermediate`, or `Advanced`
    - `updated` — ISO date (`YYYY-MM-DD`)
    - Optional: `tags`, `owasp`, `cve`, `cvss`
-4. Register the new page in `docs/.vitepress/sidebar.json` and add a row to the category's `index.md` table.
+4. Confirm your new page is listed in `docs/.vitepress/sidebar.json` (automatic if you used `npm run new-article`).
 5. Follow the formatting rules in `docs/meta/style-guide.md`:
    - Exactly one `# H1` heading per page.
    - Always label fenced code blocks (`bash`, `python`, `http`, `yaml`, `sql`, `text`).
@@ -77,7 +81,7 @@ npm run check
 
 This executes:
 
-1. `npm run docs:validate` (`scripts/validate-docs.mjs`) — verifies YAML frontmatter, allowed enum values, dates, single H1 headings, internal links, and synchronization with `docs/.vitepress/sidebar.json`.
+1. `npm run docs:validate` (`scripts/validate-docs.mjs`) — verifies YAML frontmatter, allowed enum values, dates, freshness warnings, single H1 and heading hierarchy, secret/public-IP hygiene, internal links, and synchronization with `docs/.vitepress/sidebar.json`.
 2. `npm run docs:build` — builds the full static site via VitePress with strict dead-link checking (`ignoreDeadLinks: false`).
 
 ## Review Process
