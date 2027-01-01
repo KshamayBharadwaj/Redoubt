@@ -1,6 +1,6 @@
 ---
 title: Ethics & Legal Scope
-description: Authorized testing boundaries, placeholder conventions, and responsible disclosure expectations for OpenSec Docs.
+description: Authorized testing boundaries, placeholder conventions, and responsible disclosure expectations for Redoubt.
 type: Policy
 difficulty: Beginner
 updated: 2027-01-01
@@ -12,7 +12,7 @@ tags:
 
 # Ethics & Legal Scope
 
-Security knowledge is dual-use. OpenSec Docs exists strictly to support education, defensive engineering, incident response, and **explicitly authorized** security assessments.
+Security knowledge is dual-use. Redoubt exists strictly to support education, defensive engineering, incident response, and **explicitly authorized** security assessments.
 
 ::: warning Authorized Testing Only
 Never run scanning, enumeration, or exploitation techniques against systems, networks, or accounts you do not own or lack written permission to test. Unauthorized access is illegal in most jurisdictions.

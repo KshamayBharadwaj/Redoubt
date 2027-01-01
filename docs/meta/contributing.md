@@ -1,6 +1,6 @@
 ---
 title: Contributing Guide
-description: How to submit new notes, fix inaccuracies, and review pull requests on OpenSec Docs.
+description: How to submit new notes, fix inaccuracies, and review pull requests on Redoubt.
 type: Guide
 difficulty: Beginner
 updated: 2027-01-01
@@ -12,7 +12,7 @@ tags:
 
 # Contributing Guide
 
-OpenSec Docs is community-maintained in plain Markdown. Every edit — from fixing a single broken command flag to authoring a full defensive cheat sheet — happens through Git pull requests.
+Redoubt is community-maintained in plain Markdown. Every edit — from fixing a single broken command flag to authoring a full defensive cheat sheet — happens through Git pull requests.
 
 For the full repository policy (including the Code of Conduct and security reporting instructions), see `CONTRIBUTING.md` in the root of the repository.
 
@@ -22,8 +22,8 @@ Requirements: Node.js 18+ and `npm`.
 
 ```bash
 # 1. Fork the repository on GitHub, then clone your fork
-git clone https://github.com/<your-username>/opensec-docs.git
-cd opensec-docs
+git clone https://github.com/<your-username>/Redoubt.git
+cd Redoubt
 
 # 2. Install dependencies
 npm install
@@ -35,8 +35,12 @@ npm run docs:dev
 ## Contribution Workflow
 
 1. **Create a topic branch** from `main` (e.g., `docs/add-ssrf-cheatsheet` or `fix/nmap-udp-flag`).
-2. **Create or edit Markdown files** under `docs/<category>/`. Start new articles from the [Article Template](/templates/article-template).
-3. **Update the sidebar tree** by adding your page link to `docs/.vitepress/sidebar.json` (and optionally the category's `index.md` table).
+2. **Scaffold or edit Markdown files** under `docs/<category>/`:
+   ```bash
+   npm run new-article -- web-security ssrf "Server-Side Request Forgery" "Cheat Sheet" Intermediate
+   ```
+   Or copy the [Article Template](/templates/article-template) manually and register it in `docs/.vitepress/sidebar.json`.
+3. **Automatic indexes:** Category `index.md` tables, home page article counts, the [Browse by Tag](/tags) page, and `feed.xml` update automatically from frontmatter at build time.
 4. **Follow ethics & formatting standards** documented in [Ethics & Legal Scope](/getting-started/ethics-and-scope) and [Style Guide & Frontmatter](/meta/style-guide).
 5. **Run checks before opening your PR:**
 

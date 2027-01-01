@@ -12,7 +12,7 @@ tags:
 
 # Licensing
 
-OpenSec Docs uses a dual open license so both the software platform and the written knowledge base remain free to reuse, adapt, and redistribute.
+Redoubt uses a dual open license so both the software platform and the written knowledge base remain free to reuse, adapt, and redistribute.
 
 | Scope | License | Files |
 | --- | --- | --- |
@@ -21,13 +21,13 @@ OpenSec Docs uses a dual open license so both the software platform and the writ
 
 ## What This Means for Readers & Contributors
 
-- **Reuse & forks:** You may share, translate, mirror, and adapt articles commercially or non-commercially, provided you give clear attribution to OpenSec Docs Contributors and distribute adapted documentation under the same **CC-BY-SA-4.0** license.
+- **Reuse & forks:** You may share, translate, mirror, and adapt articles commercially or non-commercially, provided you give clear attribution to Redoubt Contributors and distribute adapted documentation under the same **CC-BY-SA-4.0** license.
 - **No warranty:** Documentation and code are provided "as is," without warranty of any kind.
 - **Contributor agreement:** By submitting a pull request, you confirm you hold the rights to contribute the material and agree to license code under MIT and documentation text under CC-BY-SA-4.0. Do not paste copyrighted material from books, paid courses, or private blogs without explicit permission.
 
 ## Attribution Example
 
-> Content adapted from OpenSec Docs Contributors, licensed under [CC-BY-SA-4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+> Content adapted from Redoubt Contributors, licensed under [CC-BY-SA-4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 
 ## Official License Texts
 

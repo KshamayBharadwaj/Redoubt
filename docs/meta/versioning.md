@@ -12,7 +12,7 @@ tags:
 
 # Versioning & Changelog
 
-OpenSec Docs is a living knowledge base deployed from the `main` branch, paired with tagged milestone snapshots for reproducible citations and offline mirrors.
+Redoubt is a living knowledge base deployed from the `main` branch, paired with tagged milestone snapshots for reproducible citations and offline mirrors.
 
 ## Versioning Policy
 
@@ -20,6 +20,7 @@ We follow a lightweight Git-based versioning model (similar to OWASP Cheat Sheet
 
 - **Rolling `main` branch (`latest`):** Contains the newest reviewed guides, flag corrections, and CVE updates.
 - **Tagged milestone releases (`v1.0`, `v1.1`, `v2.0`):** Cut whenever a major reorganization, schema change, or substantial content milestone ships. Readers can pin or build any historical edition directly from its Git tag.
+- **Offline release archives:** Pushing a `v*` Git tag triggers `.github/workflows/release.yml`, which validates the docs, builds a clean root-path static bundle, and publishes `redoubt-<tag>.tar.gz` plus its SHA-256 checksum on GitHub Releases for air-gapped mirrors.
 - **Versioned static snapshots (optional):** Maintainers publishing long-term frozen archives alongside `latest` can deploy each tagged build under a subpath by setting `VITEPRESS_BASE=/v1.0/` during `npm run docs:build`, and adding the link to the version selector in `docs/.vitepress/config.mts`.
 
 ## Building a Specific Snapshot Locally

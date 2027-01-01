@@ -1,6 +1,6 @@
 ---
 title: Article Template
-description: Copy-paste Markdown starter template for new OpenSec Docs cheat sheets, guides, tool references, and write-ups.
+description: Copy-paste Markdown starter template for new Redoubt cheat sheets, guides, tool references, and write-ups.
 type: Template
 difficulty: Beginner
 updated: 2027-01-01
