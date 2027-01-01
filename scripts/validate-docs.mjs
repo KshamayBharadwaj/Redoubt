@@ -5,6 +5,7 @@ import path from 'node:path'
 const ROOT = process.cwd()
 const DOCS_DIR = path.join(ROOT, 'docs')
 const SIDEBAR_PATH = path.join(DOCS_DIR, '.vitepress', 'sidebar.json')
+const STRICT = process.argv.includes('--strict')
 
 const REQUIRED_FIELDS = ['title', 'description', 'type', 'difficulty', 'updated']
 const ALLOWED_DIFFICULTIES = new Set(['Beginner', 'Intermediate', 'Advanced'])
@@ -20,9 +21,36 @@ const ALLOWED_TYPES = new Set([
   'Template'
 ])
 const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/
+const MAX_AGE_DAYS = 365
+
+// Basic high-confidence secret patterns to catch accidental credential commits in PRs.
+const SECRET_PATTERNS = [
+  { name: 'AWS Access Key ID', re: /\bAKIA[0-9A-Z]{16}\b/ },
+  { name: 'GitHub Token', re: /\bgh[pousr]_[A-Za-z0-9_]{36,}\b/ },
+  { name: 'Slack Token', re: /\bxox[baprs]-[A-Za-z0-9-]{10,}\b/ },
+  { name: 'Private Key Block', re: /-----BEGIN (?:RSA |EC |DSA |OPENSSH )?PRIVATE KEY-----/ }
+]
+
+const IPV4_RE = /\b(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})\b/g
 
 const errors = []
 const warnings = []
+
+function isSafeIp(a, b, c, d) {
+  if ([a, b, c, d].some((n) => n < 0 || n > 255)) return true // not an IPv4 address (e.g., version)
+  if (a === 0 || a === 10 || a === 127) return true
+  if (a === 169 && b === 254) return true
+  if (a === 172 && b >= 16 && b <= 31) return true
+  if (a === 192 && b === 168) return true
+  if (a === 192 && b === 0 && c === 2) return true // RFC 5737 TEST-NET-1
+  if (a === 198 && b === 51 && c === 100) return true // RFC 5737 TEST-NET-2
+  if (a === 203 && b === 0 && c === 113) return true // RFC 5737 TEST-NET-3
+  if (a === 255 && b === 255 && c === 255 && d === 255) return true
+  if (a === 1 && b === 1 && c === 1 && d === 1) return true // DNS example
+  if (a === 8 && b === 8 && c === 8 && d === 8) return true // DNS example
+  if (a === 9 && b === 9 && c === 9 && d === 9) return true // DNS example
+  return false
+}
 
 function walkMarkdown(dir) {
   const results = []
@@ -123,12 +151,20 @@ function routeToFileCandidates(route) {
 
 const mdFiles = walkMarkdown(DOCS_DIR)
 const existingRoutes = new Set(mdFiles.map(filePathToRoute))
+const nowMs = Date.now()
 
-// 1. Validate every Markdown file's frontmatter, H1, and internal links
+// 1. Validate every Markdown file
 for (const file of mdFiles) {
   const rel = path.relative(ROOT, file).split(path.sep).join('/')
   const content = fs.readFileSync(file, 'utf8')
   const { data, body } = parseFrontmatter(content)
+
+  // Secret scan across entire file (including code blocks)
+  for (const rule of SECRET_PATTERNS) {
+    if (rule.re.test(content)) {
+      errors.push(`${rel}: potential secret detected (${rule.name})`)
+    }
+  }
 
   if (!data) {
     errors.push(`${rel}: missing or unclosed YAML frontmatter`)
@@ -155,21 +191,67 @@ for (const file of mdFiles) {
       )
     }
 
-    if (data.updated && !ISO_DATE_RE.test(data.updated)) {
-      errors.push(`${rel}: invalid updated date "${data.updated}" (expected YYYY-MM-DD)`)
+    if (data.updated) {
+      if (!ISO_DATE_RE.test(data.updated)) {
+        errors.push(`${rel}: invalid updated date "${data.updated}" (expected YYYY-MM-DD)`)
+      } else {
+        const updatedMs = Date.parse(`${data.updated}T00:00:00Z`)
+        const ageDays = (nowMs - updatedMs) / (1000 * 60 * 60 * 24)
+        if (!Number.isNaN(ageDays) && ageDays > MAX_AGE_DAYS) {
+          warnings.push(
+            `${rel}: content last updated ${Math.floor(ageDays)} days ago (${data.updated}) — consider reviewing`
+          )
+        }
+      }
     }
 
     const prose = stripCodeBlocks(body)
-    const h1Matches = prose.match(/^# .+$/gm) || []
-    if (h1Matches.length !== 1) {
-      errors.push(`${rel}: expected exactly 1 H1 heading, found ${h1Matches.length}`)
+    const headings = [...prose.matchAll(/^(#{1,6})\s+.+$/gm)]
+    const h1Count = headings.filter((h) => h[1].length === 1).length
+    if (h1Count !== 1) {
+      errors.push(`${rel}: expected exactly 1 H1 heading, found ${h1Count}`)
+    }
+
+    // Check heading hierarchy (disallow jumping e.g. H2 -> H4)
+    let prevLevel = 0
+    for (const h of headings) {
+      const level = h[1].length
+      if (prevLevel > 0 && level > prevLevel + 1) {
+        errors.push(`${rel}: heading level skipped (H${prevLevel} -> H${level})`)
+      }
+      prevLevel = level
     }
   }
 
-  // Validate internal Markdown links outside fenced code blocks
-  const proseForLinks = stripCodeBlocks(body).replace(/`[^`\n]+`/g, '')
+  // Prose checks (outside fenced code blocks and inline code spans)
+  const proseNoInline = stripCodeBlocks(body).replace(/`[^`\n]+`/g, '')
+
+  // Warn on unescaped Vue interpolation or raw <script> tags outside code spans
+  if (/\{\{[^}]+\}\}/.test(proseNoInline)) {
+    warnings.push(
+      `${rel}: raw "{{ ... }}" outside code span — wrap in backticks or a fenced block to avoid Vue compilation issues`
+    )
+  }
+  if (/<script\b/i.test(proseNoInline)) {
+    errors.push(
+      `${rel}: raw <script> tag outside code span — wrap in backticks or a fenced block`
+    )
+  }
+
+  // Warn on potential non-documentation public IPv4 literals
+  for (const match of body.matchAll(IPV4_RE)) {
+    const octets = match.slice(1, 5).map(Number)
+    if (!isSafeIp(...octets)) {
+      warnings.push(
+        `${rel}: non-documentation IPv4 "${match[0]}" found — prefer RFC 5737 ranges (192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24)`
+      )
+      break
+    }
+  }
+
+  // Validate internal Markdown links
   const linkRe = /\[[^\]]*\]\((\/[^)\s]*)\)/g
-  for (const match of proseForLinks.matchAll(linkRe)) {
+  for (const match of proseNoInline.matchAll(linkRe)) {
     const rawTarget = match[1]
     if (rawTarget.startsWith('//')) continue
     const cleanTarget = rawTarget.replace(/#.*$/, '').replace(/\?.*$/, '')
@@ -227,8 +309,10 @@ if (warnings.length > 0) {
   for (const w of warnings) console.warn(`  - ${w}`)
 }
 
-if (errors.length > 0) {
-  console.error(`Validation failed with ${errors.length} error(s):`)
+if (errors.length > 0 || (STRICT && warnings.length > 0)) {
+  console.error(
+    `Validation failed with ${errors.length} error(s)${STRICT ? ` and ${warnings.length} warning(s) (--strict)` : ''}:`
+  )
   for (const e of errors) console.error(`  - ${e}`)
   process.exit(1)
 }
