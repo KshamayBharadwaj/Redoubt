@@ -1,5 +1,5 @@
 {
-  "name": "opensec-docs",
+  "name": "redoubt",
   "version": "1.0.0",
   "private": true,
   "description": "Open-source, community-driven cybersecurity documentation hub built with VitePress.",
@@ -9,6 +9,7 @@
     "docs:build": "vitepress build docs",
     "docs:preview": "vitepress preview docs",
     "docs:validate": "node scripts/validate-docs.mjs",
+    "new-article": "node scripts/new-article.mjs",
     "check": "npm run docs:validate && npm run docs:build"
   },
   "license": "MIT",
