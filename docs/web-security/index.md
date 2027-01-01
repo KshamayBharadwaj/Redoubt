@@ -10,6 +10,4 @@ tags:
 
 # Web Security
 
-No articles published in this section yet.
-
-To add the first page, copy the [Article Template](/templates/article-template) into `docs/web-security/` and follow the [Contributing Guide](/meta/contributing).
+<TopicIndex category="web-security" />
