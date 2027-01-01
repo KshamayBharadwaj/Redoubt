@@ -10,6 +10,4 @@ tags:
 
 # CTF Write-ups
 
-No write-ups published in this section yet.
-
-To add the first walkthrough, copy the [Article Template](/templates/article-template) into `docs/ctf-writeups/` and follow the [Contributing Guide](/meta/contributing).
+<TopicIndex category="ctf-writeups" />
