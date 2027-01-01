@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useData } from 'vitepress'
+import { useData, withBase } from 'vitepress'
 
 const { frontmatter } = useData()
 
@@ -29,20 +29,27 @@ const entries = computed(() => {
 
 const tags = computed<string[]>(() => {
   const raw = frontmatter.value.tags
-  return Array.isArray(raw) ? raw.map(String) : []
+  return Array.isArray(raw) ? raw.map((t) => String(t).toLowerCase()) : []
 })
 
 const hasMeta = computed(() => entries.value.length > 0 || tags.value.length > 0)
 </script>
 
 <template>
-  <div v-if="hasMeta" class="osec-doc-meta" aria-label="Document metadata">
-    <span v-for="entry in entries" :key="entry.label" class="osec-meta-item">
-      <span class="osec-meta-label">{{ entry.label }}:</span>
-      <span class="osec-meta-value">{{ entry.value }}</span>
+  <div v-if="hasMeta" class="redoubt-doc-meta" aria-label="Document metadata">
+    <span v-for="entry in entries" :key="entry.label" class="redoubt-meta-item">
+      <span class="redoubt-meta-label">{{ entry.label }}:</span>
+      <span class="redoubt-meta-value">{{ entry.value }}</span>
     </span>
-    <span v-if="tags.length" class="osec-meta-tags" aria-label="Tags">
-      <span v-for="tag in tags" :key="tag" class="osec-tag">{{ tag }}</span>
+    <span v-if="tags.length" class="redoubt-meta-tags" aria-label="Tags">
+      <a
+        v-for="tag in tags"
+        :key="tag"
+        class="redoubt-tag"
+        :href="withBase(`/tags?tag=${encodeURIComponent(tag)}`)"
+      >
+        {{ tag }}
+      </a>
     </span>
   </div>
 </template>

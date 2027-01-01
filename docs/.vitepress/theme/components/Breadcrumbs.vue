@@ -77,7 +77,7 @@ const crumbs = computed<Crumb[]>(() => {
 </script>
 
 <template>
-  <nav v-if="crumbs.length > 1" class="osec-breadcrumbs" aria-label="Breadcrumb">
+  <nav v-if="crumbs.length > 1" class="redoubt-breadcrumbs" aria-label="Breadcrumb">
     <ol>
       <li v-for="(crumb, index) in crumbs" :key="`${crumb.text}-${index}`">
         <a v-if="crumb.link && index < crumbs.length - 1" :href="withBase(crumb.link)">
@@ -85,12 +85,12 @@ const crumbs = computed<Crumb[]>(() => {
         </a>
         <span
           v-else
-          :class="{ 'osec-crumb-current': index === crumbs.length - 1 }"
+          :class="{ 'redoubt-crumb-current': index === crumbs.length - 1 }"
           :aria-current="index === crumbs.length - 1 ? 'page' : undefined"
         >
           {{ crumb.text }}
         </span>
-        <span v-if="index < crumbs.length - 1" class="osec-crumb-sep" aria-hidden="true">/</span>
+        <span v-if="index < crumbs.length - 1" class="redoubt-crumb-sep" aria-hidden="true">/</span>
       </li>
     </ol>
   </nav>

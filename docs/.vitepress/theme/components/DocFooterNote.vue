@@ -7,7 +7,7 @@ const { frontmatter } = useData()
 <template>
   <aside
     v-if="frontmatter.layout !== 'home' && frontmatter.layout !== 'page'"
-    class="osec-footer-note"
+    class="redoubt-footer-note"
     aria-label="Contribution and licensing notice"
   >
     Notice an inaccuracy, broken command, or missing defensive control?
