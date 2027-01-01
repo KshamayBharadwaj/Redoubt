@@ -4,7 +4,8 @@
     "collapsed": false,
     "items": [
       { "text": "Overview", "link": "/getting-started/" },
-      { "text": "Ethics & Legal Scope", "link": "/getting-started/ethics-and-scope" }
+      { "text": "Ethics & Legal Scope", "link": "/getting-started/ethics-and-scope" },
+      { "text": "Browse by Tag", "link": "/tags" }
     ]
   },
   {
