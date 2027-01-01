@@ -1,0 +1,42 @@
+name: Propose New Article
+description: Suggest or claim a new guide, cheat sheet, tool reference, or CVE breakdown.
+title: "[Article]: "
+labels:
+  - documentation
+  - new-article
+body:
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options:
+        - Web Security
+        - Network Security
+        - Defensive Security
+        - Malware Analysis
+        - OSINT
+        - Tools
+        - CTF Write-ups
+        - CVE Breakdowns
+    validations:
+      required: true
+  - type: input
+    id: article-title
+    attributes:
+      label: Proposed Title
+      placeholder: e.g., Server-Side Request Forgery (SSRF)
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope & Key Takeaways
+      description: Outline the sections, defensive controls, and references the article should cover.
+    validations:
+      required: true
+  - type: checkboxes
+    id: claim
+    attributes:
+      label: Ownership
+      options:
+        - label: I would like to write and submit a pull request for this article.

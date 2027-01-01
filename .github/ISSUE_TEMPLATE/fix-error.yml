@@ -1,0 +1,26 @@
+name: Report Error or Outdated Content
+description: Flag an inaccurate command, broken link, missing mitigation, or typo.
+title: "[Fix]: "
+labels:
+  - documentation
+  - bug
+body:
+  - type: input
+    id: page-path
+    attributes:
+      label: Page URL or File Path
+      placeholder: e.g., /web-security/ or docs/web-security/index.md
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: What is wrong or outdated?
+      description: Describe the inaccuracy and, if possible, include the corrected command or reference link.
+    validations:
+      required: true
+  - type: textarea
+    id: reference
+    attributes:
+      label: Authoritative Reference (Optional)
+      placeholder: Link to official documentation, RFC, CVE advisory, or OWASP page.
