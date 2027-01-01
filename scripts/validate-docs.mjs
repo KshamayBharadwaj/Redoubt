@@ -274,24 +274,35 @@ if (!fs.existsSync(SIDEBAR_PATH)) {
   const sidebar = JSON.parse(fs.readFileSync(SIDEBAR_PATH, 'utf8'))
   const sidebarRoutes = new Set()
 
+  function validateSidebarItems(items, context) {
+    for (const item of items) {
+      if (!item || !item.text) {
+        errors.push(`sidebar.json: invalid item in "${context}"`)
+        continue
+      }
+      if (item.link) {
+        sidebarRoutes.add(item.link)
+        const candidates = routeToFileCandidates(item.link)
+        if (!candidates.some((c) => fs.existsSync(c))) {
+          errors.push(
+            `sidebar.json: "${item.text}" points to missing route "${item.link}"`
+          )
+        }
+      }
+      if (Array.isArray(item.items)) {
+        validateSidebarItems(item.items, item.text)
+      } else if (!item.link) {
+        errors.push(`sidebar.json: "${item.text}" in "${context}" has neither link nor items`)
+      }
+    }
+  }
+
   for (const group of sidebar) {
     if (!group.text || !Array.isArray(group.items)) {
       errors.push(`sidebar.json: invalid group "${JSON.stringify(group)}"`)
       continue
     }
-    for (const item of group.items) {
-      if (!item.text || !item.link) {
-        errors.push(`sidebar.json: invalid item in "${group.text}"`)
-        continue
-      }
-      sidebarRoutes.add(item.link)
-      const candidates = routeToFileCandidates(item.link)
-      if (!candidates.some((c) => fs.existsSync(c))) {
-        errors.push(
-          `sidebar.json: "${item.text}" points to missing route "${item.link}"`
-        )
-      }
-    }
+    validateSidebarItems(group.items, group.text)
   }
 
   for (const route of existingRoutes) {

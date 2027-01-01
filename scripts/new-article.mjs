@@ -139,17 +139,33 @@ fs.mkdirSync(targetDir, { recursive: true })
 fs.writeFileSync(resolvedTarget, content, 'utf8')
 
 const sidebar = JSON.parse(fs.readFileSync(SIDEBAR_PATH, 'utf8'))
-const groupTitle = CATEGORY_MAP.get(category)
-const group = sidebar.find((g) => g.text === groupTitle)
+const categoryTitle = CATEGORY_MAP.get(category)
 const link = `/${category}/${slug}`
 
-if (!group) {
-  console.error(`Error: sidebar group "${groupTitle}" not found in sidebar.json.`)
+function findSidebarNode(items, text) {
+  for (const item of items) {
+    if (item.text === text) return item
+    if (Array.isArray(item.items)) {
+      const found = findSidebarNode(item.items, text)
+      if (found) return found
+    }
+  }
+  return null
+}
+
+const categoryNode = findSidebarNode(sidebar, categoryTitle)
+if (!categoryNode) {
+  console.error(`Error: sidebar entry "${categoryTitle}" not found in sidebar.json.`)
   process.exit(1)
 }
 
-if (!group.items.some((item) => item.link === link)) {
-  group.items.push({ text: title.trim(), link })
+if (!Array.isArray(categoryNode.items)) {
+  categoryNode.items = []
+  categoryNode.collapsed = false
+}
+
+if (!categoryNode.items.some((item) => item.link === link)) {
+  categoryNode.items.push({ text: title.trim(), link })
   fs.writeFileSync(SIDEBAR_PATH, JSON.stringify(sidebar, null, 2) + '\n', 'utf8')
 }
 

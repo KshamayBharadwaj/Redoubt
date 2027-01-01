@@ -27,10 +27,24 @@ function normalizePath(path: string): string {
   if (!p.startsWith('/')) {
     p = '/' + p
   }
-  if (p.length > 1 && p.endsWith('/')) {
-    return p
-  }
   return p
+}
+
+function findTrail(
+  items: SidebarItem[],
+  target: string,
+  ancestors: SidebarItem[] = []
+): SidebarItem[] | null {
+  for (const item of items) {
+    if (item.link && normalizePath(item.link) === target) {
+      return [...ancestors, item]
+    }
+    if (item.items && item.items.length > 0) {
+      const found = findTrail(item.items, target, [...ancestors, item])
+      if (found) return found
+    }
+  }
+  return null
 }
 
 const crumbs = computed<Crumb[]>(() => {
@@ -43,28 +57,42 @@ const crumbs = computed<Crumb[]>(() => {
   const sidebar = theme.value.sidebar as SidebarItem[] | undefined
 
   if (Array.isArray(sidebar)) {
-    for (const group of sidebar) {
-      const items = group.items || []
-      const match = items.find((item) => item.link && normalizePath(item.link) === current)
-      if (match) {
-        const overviewItem = items.find(
-          (item) => item.link && normalizePath(item.link).endsWith('/')
-        )
-        const isOverview = overviewItem && normalizePath(overviewItem.link!) === current
+    const trail = findTrail(sidebar, current)
+    if (trail && trail.length > 0) {
+      const lastIndex = trail.length - 1
+      for (let i = 0; i < trail.length; i++) {
+        const node = trail[i]
+        const isLast = i === lastIndex
 
-        if (isOverview) {
-          result.push({ text: group.text })
-        } else {
-          result.push({
-            text: group.text,
-            link: overviewItem?.link
-          })
-          result.push({
-            text: (frontmatter.value.title as string) || match.text || page.value.title
-          })
+        // Skip generic non-link wrapper groups such as "Topics"
+        if (!isLast && !node.link && node.text === 'Topics') {
+          continue
         }
-        return result
+
+        if (isLast) {
+          result.push({
+            text: (frontmatter.value.title as string) || node.text || page.value.title
+          })
+        } else if (node.link) {
+          result.push({ text: node.text, link: node.link })
+        } else {
+          const overviewChild = node.items?.find(
+            (child) => child.link && normalizePath(child.link).endsWith('/')
+          )
+          // Avoid repeating parent label when landing directly on its overview page
+          const nextNode = trail[i + 1]
+          if (
+            nextNode &&
+            overviewChild &&
+            nextNode.link &&
+            normalizePath(nextNode.link) === normalizePath(overviewChild.link!)
+          ) {
+            continue
+          }
+          result.push({ text: node.text, link: overviewChild?.link })
+        }
       }
+      return result
     }
   }
 

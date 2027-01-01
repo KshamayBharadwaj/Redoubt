@@ -1,7 +1,6 @@
 [
   {
     "text": "Getting Started",
-    "collapsed": false,
     "items": [
       { "text": "Overview", "link": "/getting-started/" },
       { "text": "Ethics & Legal Scope", "link": "/getting-started/ethics-and-scope" },
@@ -9,64 +8,20 @@
     ]
   },
   {
-    "text": "Web Security",
-    "collapsed": false,
+    "text": "Topics",
     "items": [
-      { "text": "Overview", "link": "/web-security/" }
-    ]
-  },
-  {
-    "text": "Network Security",
-    "collapsed": false,
-    "items": [
-      { "text": "Overview", "link": "/network-security/" }
-    ]
-  },
-  {
-    "text": "Defensive Security",
-    "collapsed": false,
-    "items": [
-      { "text": "Overview", "link": "/defensive-security/" }
-    ]
-  },
-  {
-    "text": "Malware Analysis",
-    "collapsed": false,
-    "items": [
-      { "text": "Overview", "link": "/malware-analysis/" }
-    ]
-  },
-  {
-    "text": "OSINT",
-    "collapsed": false,
-    "items": [
-      { "text": "Overview", "link": "/osint/" }
-    ]
-  },
-  {
-    "text": "Tools",
-    "collapsed": false,
-    "items": [
-      { "text": "Overview", "link": "/tools/" }
-    ]
-  },
-  {
-    "text": "CTF Write-ups",
-    "collapsed": false,
-    "items": [
-      { "text": "Overview", "link": "/ctf-writeups/" }
-    ]
-  },
-  {
-    "text": "CVE Breakdowns",
-    "collapsed": false,
-    "items": [
-      { "text": "Overview", "link": "/cve-breakdowns/" }
+      { "text": "Web Security", "link": "/web-security/" },
+      { "text": "Network Security", "link": "/network-security/" },
+      { "text": "Defensive Security", "link": "/defensive-security/" },
+      { "text": "Malware Analysis", "link": "/malware-analysis/" },
+      { "text": "OSINT", "link": "/osint/" },
+      { "text": "Tools", "link": "/tools/" },
+      { "text": "CTF Write-ups", "link": "/ctf-writeups/" },
+      { "text": "CVE Breakdowns", "link": "/cve-breakdowns/" }
     ]
   },
   {
     "text": "Contributing & Meta",
-    "collapsed": true,
     "items": [
       { "text": "Contributing Guide", "link": "/meta/contributing" },
       { "text": "Style Guide & Frontmatter", "link": "/meta/style-guide" },
